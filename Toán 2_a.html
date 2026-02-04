@@ -1,0 +1,184 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+<meta charset="UTF-8">
+<title>Violympic Toán Lớp 2</title>
+<style>
+body{
+    font-family: Arial, sans-serif;
+    background:#eef6ff;
+    padding:20px;
+}
+.container{
+    max-width:650px;
+    margin:auto;
+    background:white;
+    padding:20px;
+    border-radius:10px;
+}
+h1{text-align:center;}
+.timer{
+    text-align:center;
+    color:red;
+    font-size:18px;
+}
+.progress{text-align:center;margin:10px 0;}
+.answers label{
+    display:block;
+    font-size:18px;
+    margin:8px 0;
+}
+button{
+    padding:10px 20px;
+    font-size:16px;
+    background:#3498db;
+    color:white;
+    border:none;
+    border-radius:6px;
+}
+button:disabled{background:gray;}
+.hidden{display:none;}
+</style>
+</head>
+
+<body>
+<div class="container">
+
+<!-- LOGIN -->
+<div id="login">
+    <h1>🔐 NHẬP MÃ VÀO THI</h1>
+    <input id="accessCode">
+    <br><br>
+    <button onclick="checkCode()">Bắt đầu</button>
+    <p id="error" style="color:red;"></p>
+</div>
+
+<!-- QUIZ -->
+<div id="quizBox" class="hidden">
+<h1>TOÁN LỚP 2</h1>
+
+<div class="timer">
+⏱️ Thời gian còn lại: <span id="time">1800</span> giây
+</div>
+
+<div class="progress">
+Câu <span id="current">1</span> / 30
+</div>
+
+<div id="question" style="font-size:22px;"></div>
+<div class="answers" id="answers"></div>
+
+<div style="text-align:center;margin-top:15px">
+<button id="nextBtn" onclick="nextQuestion()" disabled>Tiếp theo</button>
+</div>
+</div>
+
+</div>
+
+<script>
+const CODE = "TTV-2KE227";
+const POINT = 10;
+
+// 30 CÂU TOÁN LỚP 2 (KHÔNG LẶP)
+let questions = [
+{q:"25 + 14 = ?",a:["39","49","29"],c:0},
+{q:"46 + 23 = ?",a:["69","79","59"],c:0},
+{q:"58 + 12 = ?",a:["60","70","80"],c:1},
+{q:"72 - 25 = ?",a:["47","57","37"],c:0},
+{q:"64 - 18 = ?",a:["46","56","36"],c:0},
+{q:"90 - 34 = ?",a:["56","66","46"],c:0},
+{q:"3 × 4 = ?",a:["7","12","16"],c:1},
+{q:"5 × 2 = ?",a:["10","7","12"],c:0},
+{q:"4 × 6 = ?",a:["20","22","24"],c:2},
+{q:"12 ÷ 3 = ?",a:["3","4","6"],c:1},
+{q:"10 ÷ 2 = ?",a:["4","5","6"],c:1},
+{q:"18 ÷ 3 = ?",a:["5","6","7"],c:1},
+{q:"Số liền sau của 49 là?",a:["48","50","51"],c:1},
+{q:"Số liền trước của 80 là?",a:["79","81","78"],c:0},
+{q:"Số lớn hơn 65 là?",a:["64","65","66"],c:2},
+{q:"Số bé hơn 42 là?",a:["43","41","44"],c:1},
+{q:"Có 3 chục là bao nhiêu?",a:["3","30","13"],c:1},
+{q:"45 gồm mấy chục?",a:["3","4","5"],c:1},
+{q:"Hình nào có 4 cạnh?",a:["Hình tròn","Hình tam giác","Hình chữ nhật"],c:2},
+{q:"Một tuần có mấy ngày?",a:["5","6","7"],c:2},
+{q:"30 + 40 = ?",a:["60","70","80"],c:1},
+{q:"100 - 60 = ?",a:["30","40","50"],c:1},
+{q:"6 × 5 = ?",a:["30","35","25"],c:0},
+{q:"20 ÷ 5 = ?",a:["2","3","4"],c:2},
+{q:"Số tròn chục là?",a:["25","40","42"],c:1},
+{q:"Số tròn trăm là?",a:["100","110","120"],c:0},
+{q:"48 + 2 = ?",a:["50","40","52"],c:0},
+{q:"70 - 20 = ?",a:["40","50","60"],c:1},
+{q:"9 × 2 = ?",a:["16","18","20"],c:1},
+{q:"16 ÷ 4 = ?",a:["3","4","5"],c:1}
+];
+
+let index=0, correct=0, wrong=0;
+let timeLeft=1800, timer;
+
+// CHECK CODE
+function checkCode(){
+    if(document.getElementById("accessCode").value.trim()===CODE){
+        document.getElementById("login").classList.add("hidden");
+        document.getElementById("quizBox").classList.remove("hidden");
+        startTimer();
+        showQuestion();
+    }else{
+        document.getElementById("error").innerText="❌ Mã không đúng!";
+    }
+}
+
+// SHOW QUESTION
+function showQuestion(){
+    document.getElementById("current").innerText=index+1;
+    document.getElementById("question").innerText=questions[index].q;
+    let html="";
+    questions[index].a.forEach((x,i)=>{
+        html+=`<label><input type="radio" name="ans" value="${i}" onchange="enableNext()"> ${x}</label>`;
+    });
+    document.getElementById("answers").innerHTML=html;
+    document.getElementById("nextBtn").disabled=true;
+}
+
+function enableNext(){
+    document.getElementById("nextBtn").disabled=false;
+}
+
+// NEXT
+function nextQuestion(){
+    let sel=document.querySelector('input[name="ans"]:checked');
+    if(sel && parseInt(sel.value)===questions[index].c) correct++;
+    else wrong++;
+
+    index++;
+    if(index<30) showQuestion();
+    else finish();
+}
+
+// TIMER
+function startTimer(){
+    timer=setInterval(()=>{
+        timeLeft--;
+        document.getElementById("time").innerText=timeLeft;
+        if(timeLeft<=0) finish();
+    },1000);
+}
+
+// FINISH
+function finish(){
+    clearInterval(timer);
+    let score=correct*POINT;
+    alert(
+`🎉 KẾT QUẢ VÒNG THI
+
+✔️ Câu đúng: ${correct}
+❌ Câu sai: ${wrong}
+
+🏆 Tổng điểm: ${score} / 300`
+    );
+    location.reload();
+}
+</script>
+
+</body>
+</html>
